@@ -23,11 +23,12 @@ const personSchema = {
 
 /*
   Order (client's reading path):
-    Hero → Stats → Services → Projects (flagship + grid) → Skills → Experience
-    → About → Certifications → Testimonials → Support CTA → Contact
-  Services sits directly after the stats: a visitor first learns WHAT you
-  build, then sees the proof (Projects), then HOW (Skills) and the track
-  record (Experience). FeaturedProject now renders inside Projects.
+    Hero → Stats → Services → Projects → Skills → Experience
+    → "Have a Project in Mind?" (mid-page CTA) → About → Certifications
+    → Testimonials → Contact
+  The CTA used to sit directly above Contact, giving two "contact me"
+  sections back to back. It now follows the track record, where a convinced
+  visitor is most likely to act, and its starting points pre-fill Contact.
 */
 export default function Home() {
   return (
@@ -39,10 +40,10 @@ export default function Home() {
       <Projects />
       <Skills />
       <Experience />
+      <Support />
       <About />
       <Certifications />
       <Testimonials />
-      <Support />
       <Contact />
     </>
   );

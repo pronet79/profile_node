@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -91,11 +91,25 @@ export default function Contact() {
   const { email, location, availability, whatsapp } = useSettings();
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
-  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, reset, watch, setValue, setFocus, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { projectType: 'SaaS' },
   });
   const values = watch();
+
+  // "Have a Project in Mind?" starting points pre-fill the brief.
+  useEffect(() => {
+    const onPrefill = (e) => {
+      const d = e.detail || {};
+      setSent(false);
+      if (d.projectType) setValue('projectType', d.projectType);
+      if (d.timeline) setValue('timeline', d.timeline);
+      if (d.message) setValue('message', d.message);
+      setTimeout(() => setFocus('message'), 700);
+    };
+    window.addEventListener('prefill-brief', onPrefill);
+    return () => window.removeEventListener('prefill-brief', onPrefill);
+  }, [setValue, setFocus]);
   const a = resolveAvailability(availability);
   const overlap = overlapHours(a.start, a.end);
   const wa = whatsappLink(whatsapp);
