@@ -10,6 +10,7 @@ const hashIp = (ip) => crypto.createHash('sha256').update(ip || '').digest('hex'
 export const submit = asyncHandler(async (req, res) => {
   const msg = await ContactMessage.create({ ...req.body, ipHash: hashIp(req.ip) });
   emailService.notifyNewContact(msg);
+  emailService.sendContactAckToClient(msg); // copy of the brief to the customer
   return sendSuccess(res, {
     statusCode: 201,
     message: "Thanks! I'll review your project and get back to you.",
