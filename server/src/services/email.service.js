@@ -1,58 +1,121 @@
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
-/*
-  Email delivery via the Brevo HTTP API (https://api.brevo.com), NOT SMTP.
-  Many hosts (e.g. Railway) block outbound SMTP ports, which causes
-  "Connection timeout" errors. The HTTP API uses port 443, which is open,
-  so this is the reliable way to send from a cloud host.
+import nodemailer from 'nodemailer';
 
-  Required env vars:
-    BREVO_API_KEY      - from Brevo → SMTP & API → API Keys
-    MAIL_FROM_EMAIL    - a sender verified in Brevo → Senders
-    MAIL_FROM_NAME     - display name for the sender (optional)
-    ADMIN_NOTIFY_EMAIL - owner address that receives notifications
+/*
+  Email delivery — two providers, chosen automatically:
+
+  1. SMTP (e.g. Gmail) — used when SMTP_HOST + SMTP_USER + SMTP_PASSWORD are set.
+     Railway allows outbound SMTP only on the Pro plan and above.
+       SMTP_HOST=smtp.gmail.com
+       SMTP_PORT=465                 (465 = SSL, 587 = STARTTLS)
+       SMTP_USER=you@gmail.com
+       SMTP_PASSWORD=<16-char Google App Password, not your normal password>
+       MAIL_FROM_EMAIL=you@gmail.com (Gmail only sends as your own address/aliases)
+
+  2. Brevo HTTP API — used when BREVO_API_KEY is set and SMTP is not, or as an
+     automatic fallback if SMTP fails.
+
+  Optional: EMAIL_PROVIDER=smtp | brevo to force one.
+  Always:   ADMIN_NOTIFY_EMAIL = where new-inquiry notifications go.
 
   Fails soft: email problems never break the API request flow.
 */
 
 const BREVO_API_KEY = process.env.BREVO_API_KEY || '';
+const SMTP = {
+  host: env.smtp.host,
+  port: env.smtp.port,
+  user: env.smtp.user,
+  pass: env.smtp.password,
+};
+const smtpReady = Boolean(SMTP.host && SMTP.user && SMTP.pass);
+const brevoReady = Boolean(BREVO_API_KEY);
+const forced = (process.env.EMAIL_PROVIDER || '').toLowerCase();
+const primary = forced === 'brevo' && brevoReady ? 'brevo' : smtpReady ? 'smtp' : brevoReady ? 'brevo' : null;
+
 const FROM = {
-  email: process.env.MAIL_FROM_EMAIL || env.smtp.from || 'no-reply@example.com',
+  email: process.env.MAIL_FROM_EMAIL || (smtpReady ? SMTP.user : '') || env.smtp.from || 'no-reply@example.com',
   name: process.env.MAIL_FROM_NAME || 'Pradosh Mukherjee',
 };
-const emailEnabled = Boolean(BREVO_API_KEY);
 
-async function send({ to, subject, html }) {
-  if (!emailEnabled || !to) {
-    logger.warn(`[email] Email not configured (BREVO_API_KEY missing) — skipped "${subject}" to ${to}`);
+let transporter = null;
+function getTransporter() {
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: SMTP.host,
+      port: SMTP.port,
+      secure: SMTP.port === 465, // 465 = implicit TLS; 587 = STARTTLS
+      auth: { user: SMTP.user, pass: SMTP.pass },
+      connectionTimeout: 15_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
+    });
+  }
+  return transporter;
+}
+
+async function sendSmtp({ to, subject, html, replyTo }) {
+  await getTransporter().sendMail({
+    from: `"${FROM.name}" <${FROM.email}>`,
+    to,
+    subject,
+    html,
+    ...(replyTo ? { replyTo } : {}),
+  });
+}
+
+async function sendBrevo({ to, subject, html, replyTo }) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      sender: FROM,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Brevo ${res.status} ${text}`);
+  }
+}
+
+async function send({ to, subject, html, replyTo }) {
+  if (!primary || !to) {
+    logger.warn(`[email] Email not configured (set SMTP_* or BREVO_API_KEY) — skipped "${subject}" to ${to}`);
     return { skipped: true };
   }
-  try {
-    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'api-key': BREVO_API_KEY,
-        'content-type': 'application/json',
-        accept: 'application/json',
-      },
-      body: JSON.stringify({
-        sender: FROM,
-        to: [{ email: to }],
-        subject,
-        htmlContent: html,
-      }),
-    });
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      logger.error(`[email] Brevo failed "${subject}" to ${to}: ${res.status} ${text}`);
-      return { error: `${res.status} ${text}` };
+  const order = primary === 'smtp' ? ['smtp', ...(brevoReady ? ['brevo'] : [])] : ['brevo', ...(smtpReady ? ['smtp'] : [])];
+  let lastErr;
+  for (const provider of order) {
+    try {
+      if (provider === 'smtp') await sendSmtp({ to, subject, html, replyTo });
+      else await sendBrevo({ to, subject, html, replyTo });
+      logger.info(`[email] Sent "${subject}" to ${to} via ${provider === 'smtp' ? `SMTP (${SMTP.host})` : 'Brevo API'}`);
+      return { ok: true, provider };
+    } catch (err) {
+      lastErr = err;
+      logger.error(`[email] ${provider} failed "${subject}" to ${to}: ${err.message}`);
     }
-    logger.info(`[email] Sent "${subject}" to ${to} via Brevo API`);
-    return { ok: true };
-  } catch (err) {
-    logger.error(`[email] Brevo error "${subject}" to ${to}: ${err.message}`);
-    return { error: err.message };
+  }
+  return { error: lastErr?.message };
+}
+
+/* Called once at startup: logs which provider is active and checks the SMTP login. */
+export async function verifyEmail() {
+  if (!primary) return logger.warn('[email] No email provider configured');
+  logger.info(`[email] Provider: ${primary}${primary === 'smtp' && brevoReady ? ' (Brevo fallback on)' : ''}`);
+  if (smtpReady) {
+    try {
+      await getTransporter().verify();
+      logger.info(`[email] SMTP login OK (${SMTP.user} @ ${SMTP.host}:${SMTP.port})`);
+    } catch (err) {
+      logger.error(`[email] SMTP check failed: ${err.message}`);
+    }
   }
 }
 
@@ -64,6 +127,7 @@ export const emailService = {
   async notifyNewContact(c) {
     return send({
       to: owner(),
+      replyTo: c.email, // press Reply in Gmail to answer the client directly
       subject: `New project inquiry from ${c.name}`,
       html: `<h2>New contact message</h2>
              <p><b>Name:</b> ${c.name}</p>
