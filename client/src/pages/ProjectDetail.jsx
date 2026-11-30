@@ -3,6 +3,7 @@ import { Github, ExternalLink, ArrowLeft } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 import Loader from '../components/Loader.jsx';
 import YouTubeEmbed from '../components/YouTubeEmbed.jsx';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import { useApi } from '../hooks/useApi.js';
 
 export default function ProjectDetail() {
@@ -65,6 +66,8 @@ export default function ProjectDetail() {
         )}
 
         <div className="mt-10 space-y-8">
+          {/* Live architecture diagram (from "Architecture flow", or auto-built from technologies) */}
+          <ArchitectureDiagram project={project} />
           {sections.map(([title, body]) => (
             <section key={title}>
               <h2 className="text-xl font-semibold text-white">{title}</h2>

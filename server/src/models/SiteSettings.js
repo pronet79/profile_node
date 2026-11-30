@@ -43,6 +43,25 @@ const settingsSchema = new mongoose.Schema(
       fiverr: { type: String, default: '' },
     },
     donationEnabled: { type: Boolean, default: true },
+
+    // Hero availability badge — fully dynamic from admin.
+    availability: {
+      status: { type: String, enum: ['available', 'limited', 'booked', 'unavailable'], default: 'available' },
+      message: { type: String, default: 'Available for select projects' },
+      nextAvailable: { type: String, default: '' }, // e.g. "February 2027" — shown when booked/unavailable
+      responseTime: { type: String, default: 'Replies within 24h' },
+      showLocalTime: { type: Boolean, default: true }, // live Kolkata clock + "online now"
+      workStartHour: { type: Number, default: 10, min: 0, max: 23 }, // IST, used for "online now"
+      workEndHour: { type: Number, default: 19, min: 1, max: 24 },
+    },
+
+    // Floating WhatsApp button + WhatsApp option in Contact / command palette.
+    whatsapp: {
+      enabled: { type: Boolean, default: false },
+      number: { type: String, default: '' }, // international format, digits only, e.g. 919876543210
+      message: { type: String, default: "Hi Pradosh, I'd like to discuss a project." },
+      label: { type: String, default: 'Chat on WhatsApp' },
+    },
     seo: {
       defaultTitle: { type: String, default: 'Pradosh Mukherjee — Senior Full-Stack Developer' },
       defaultDescription: { type: String, default: '' },

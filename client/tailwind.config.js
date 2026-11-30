@@ -33,8 +33,16 @@ export default {
       },
       keyframes: {
         float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+        bob: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+        pulseDot: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.35 } },
+        ping2: { '0%': { transform: 'scale(1)', opacity: 0.55 }, '100%': { transform: 'scale(1.9)', opacity: 0 } },
       },
-      animation: { float: 'float 6s ease-in-out infinite' },
+      animation: {
+        float: 'float 6s ease-in-out infinite',
+        bob: 'bob 2.4s ease-in-out infinite',
+        'pulse-dot': 'pulseDot 2s ease-in-out infinite',
+        ping2: 'ping2 2.2s cubic-bezier(0,0,0.2,1) infinite',
+      },
     },
   },
   plugins: [],

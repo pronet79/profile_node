@@ -45,6 +45,22 @@ html:not(.dark) body {
   html:not(.dark) .label { @apply text-slate-600; }
 }
 
+/* --- Additions: terminal / palette / brief builder (same violet palette) --- */
+@layer components {
+  .code-panel { @apply rounded-2xl border border-white/5 bg-ink-900/90 font-mono text-[13px] leading-relaxed shadow-card; }
+  /* Code panels stay dark in light mode, like code blocks in good docs */
+  html:not(.dark) .code-panel { @apply border-slate-800 bg-ink-900 text-slate-200; }
+  .kbd { @apply inline-flex h-5 min-w-[20px] items-center justify-center rounded border border-white/15 bg-white/5 px-1 font-mono text-[10px] text-slate-400; }
+  html:not(.dark) .kbd { @apply border-slate-300 bg-slate-100 text-slate-600; }
+  .method-post { @apply inline-flex items-center rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-accent; }
+  .process-cell { @apply bg-ink-950; }
+  html:not(.dark) .process-cell { @apply bg-white; }
+}
+/* Light mode: headings inside white cards were `text-white` (invisible). */
+html:not(.dark) .card :is(.text-white, .text-slate-100):not(.code-panel *):not(.btn-primary):not(.btn-primary *) { color: #0f172a; }
+html:not(.dark) .card .text-slate-300:not(.code-panel *) { color: #334155; }
+html:not(.dark) .nav-scrolled { background-color: rgba(248,250,252,0.85); }
+
 /* Custom cursor (fine-pointer, motion-safe only; components self-disable otherwise) */
 @layer components {
   .cursor-dot,

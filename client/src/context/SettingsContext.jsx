@@ -14,6 +14,8 @@ const DEFAULTS = {
   resumeUrl: '',
   heroHeading: '',
   social: { github: '', linkedin: '', fiverr: '' },
+  availability: { status: 'available', message: 'Available for select projects', nextAvailable: '', responseTime: 'Replies within 24h', showLocalTime: true, workStartHour: 10, workEndHour: 19 },
+  whatsapp: { enabled: false, number: '', message: '', label: 'Chat on WhatsApp' },
 };
 
 const SettingsContext = createContext(DEFAULTS);
@@ -24,7 +26,16 @@ export function SettingsProvider({ children }) {
   useEffect(() => {
     let active = true;
     api.get('/settings')
-      .then((res) => { if (active && res.data?.data) setSettings({ ...DEFAULTS, ...res.data.data, social: { ...DEFAULTS.social, ...(res.data.data.social || {}) } }); })
+      .then((res) => { if (active && res.data?.data) {
+        const d = res.data.data;
+        setSettings({
+          ...DEFAULTS,
+          ...d,
+          social: { ...DEFAULTS.social, ...(d.social || {}) },
+          availability: { ...DEFAULTS.availability, ...(d.availability || {}) },
+          whatsapp: { ...DEFAULTS.whatsapp, ...(d.whatsapp || {}) },
+        });
+      } })
       .catch(() => {});
     return () => { active = false; };
   }, []);

@@ -14,6 +14,8 @@ const projectSchema = new mongoose.Schema(
     technologies: [{ type: String }],
     role: { type: String },
     architecture: { type: String },
+    // Live diagram tiers, e.g. "React admin -> Laravel API -> MySQL + Redis -> AWS S3"
+    architectureFlow: { type: String, default: '' },
     deployment: { type: String },
     results: { type: String },
     coverImage: { type: String },

@@ -161,8 +161,9 @@ export default function ResourceManager({ title, basePath, listPath, fields, col
                         {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
                       </select>
                     ) : (
-                      <input type={f.type === 'number' ? 'number' : 'text'} className="input" value={form[f.name] || ''} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+                      <input type={f.type === 'number' ? 'number' : 'text'} className="input" placeholder={f.placeholder} value={form[f.name] || ''} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
                     )}
+                    {f.help && <p className="mt-1 text-xs text-slate-500">{f.help}</p>}
                   </div>
                 ))}
               </div>

@@ -64,6 +64,7 @@ export const projectSchema = z.object({
   technologies: z.array(z.string()).optional(),
   role: z.string().optional().or(z.literal('')),
   architecture: z.string().optional().or(z.literal('')),
+  architectureFlow: z.string().max(300).optional().or(z.literal('')),
   deployment: z.string().optional().or(z.literal('')),
   results: z.string().optional().or(z.literal('')),
   coverImage: z.string().optional().or(z.literal('')),
@@ -170,6 +171,22 @@ export const settingsSchema = z.object({
     fiverr: z.string().optional(),
   }).partial().optional(),
   donationEnabled: z.coerce.boolean().optional(),
+  availability: z.object({
+    status: z.enum(['available', 'limited', 'booked', 'unavailable']).optional(),
+    message: z.string().max(120).optional(),
+    nextAvailable: z.string().max(60).optional(),
+    responseTime: z.string().max(60).optional(),
+    showLocalTime: z.coerce.boolean().optional(),
+    workStartHour: z.coerce.number().int().min(0).max(23).optional(),
+    workEndHour: z.coerce.number().int().min(1).max(24).optional(),
+  }).partial().optional(),
+  whatsapp: z.object({
+    enabled: z.coerce.boolean().optional(),
+    // Store digits only (country code + number). Strip spaces, +, dashes.
+    number: z.string().max(20).transform((v) => v.replace(/\D/g, '')).optional(),
+    message: z.string().max(300).optional(),
+    label: z.string().max(40).optional(),
+  }).partial().optional(),
   seo: z.object({
     defaultTitle: z.string().optional(),
     defaultDescription: z.string().optional(),

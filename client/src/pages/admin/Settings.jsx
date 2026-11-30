@@ -64,6 +64,19 @@ function StatsEditor({ stats, onChange }) {
   );
 }
 
+const STATUS_OPTIONS = [
+  ['available', 'Available (green, pulsing)'],
+  ['limited', 'Limited availability (amber)'],
+  ['booked', 'Fully booked (red)'],
+  ['unavailable', 'Not taking projects (grey)'],
+];
+const STATUS_DEFAULT_MSG = {
+  available: 'Available for select projects',
+  limited: 'Limited availability — 1 slot left',
+  booked: 'Fully booked',
+  unavailable: 'Not taking new projects',
+};
+
 export default function AdminSettings() {
   const { data, loading } = useApi('/settings');
   const toast = useToast();
@@ -127,6 +140,65 @@ export default function AdminSettings() {
             <Field label="LinkedIn" path="social.linkedin" form={form} set={set} />
             <Field label="Fiverr" path="social.fiverr" form={form} set={set} />
           </div>
+        </section>
+
+        <section className="card p-6">
+          <h2 className="mb-1 text-sm font-semibold uppercase tracking-widest text-accent">Availability badge (hero)</h2>
+          <p className="mb-4 text-xs text-slate-500">Controls the status chip at the top of the homepage, the terminal's status line and the Contact section.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label">Status</label>
+              <select
+                className="input"
+                value={form.availability?.status || 'available'}
+                onChange={(e) => {
+                  const st = e.target.value;
+                  set('availability.status', st);
+                  // Pre-fill a matching message if the current one is still a default
+                  const cur = form.availability?.message || '';
+                  if (!cur || Object.values(STATUS_DEFAULT_MSG).includes(cur)) set('availability.message', STATUS_DEFAULT_MSG[st]);
+                }}
+              >
+                {STATUS_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
+            <Field label="Badge text" path="availability.message" form={form} set={set} />
+            <Field label="Next opening (shown when booked / not taking)" path="availability.nextAvailable" form={form} set={set} />
+            <Field label="Response time (shown outside working hours)" path="availability.responseTime" form={form} set={set} />
+            <div>
+              <label className="label">Working hours start (IST, 0–23)</label>
+              <input type="number" min={0} max={23} className="input" value={form.availability?.workStartHour ?? 10} onChange={(e) => set('availability.workStartHour', Number(e.target.value))} />
+            </div>
+            <div>
+              <label className="label">Working hours end (IST, 1–24)</label>
+              <input type="number" min={1} max={24} className="input" value={form.availability?.workEndHour ?? 19} onChange={(e) => set('availability.workEndHour', Number(e.target.value))} />
+            </div>
+          </div>
+          <label className="mt-4 flex items-center gap-2 text-sm text-slate-400">
+            <input type="checkbox" className="accent-accent" checked={form.availability?.showLocalTime !== false} onChange={(e) => set('availability.showLocalTime', e.target.checked)} />
+            Show live Kolkata clock and "online now" chip
+          </label>
+        </section>
+
+        <section className="card p-6">
+          <h2 className="mb-1 text-sm font-semibold uppercase tracking-widest text-accent">WhatsApp</h2>
+          <p className="mb-4 text-xs text-slate-500">Floating WhatsApp button (bottom-right), WhatsApp button in Contact, and the ⌘K / terminal "whatsapp" command.</p>
+          <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" className="accent-accent" checked={!!form.whatsapp?.enabled} onChange={(e) => set('whatsapp.enabled', e.target.checked)} />
+            Show WhatsApp button
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label">WhatsApp number (with country code)</label>
+              <input className="input" placeholder="91 98765 43210" value={form.whatsapp?.number || ''} onChange={(e) => set('whatsapp.number', e.target.value)} />
+              <p className="mt-1 text-xs text-slate-500">Spaces, + and dashes are removed automatically.</p>
+            </div>
+            <Field label="Button label" path="whatsapp.label" form={form} set={set} />
+          </div>
+          <div className="mt-4"><Field label="Pre-filled message" path="whatsapp.message" textarea form={form} set={set} /></div>
+          {form.whatsapp?.enabled && String(form.whatsapp?.number || '').replace(/\D/g, '').length < 8 && (
+            <p className="mt-2 text-xs text-amber-400">Add a valid number — the button stays hidden until one is set.</p>
+          )}
         </section>
 
         <section className="card p-6">

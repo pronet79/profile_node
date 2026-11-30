@@ -23,6 +23,7 @@ export default function AdminProjects() {
         { name: 'technologies', label: 'Technologies', type: 'list' },
         { name: 'role', label: 'My role', type: 'textarea' },
         { name: 'architecture', label: 'Architecture', type: 'textarea' },
+        { name: 'architectureFlow', label: 'Architecture flow (live diagram)', type: 'text', placeholder: 'React admin -> Laravel API -> MySQL + Redis -> AWS S3', help: 'Use -> between tiers and + for side-by-side parts. Leave empty to auto-build the diagram from Technologies.' },
         { name: 'deployment', label: 'Deployment', type: 'text' },
         { name: 'results', label: 'Results', type: 'text' },
         { name: 'coverImage', label: 'Cover image', type: 'image' },
