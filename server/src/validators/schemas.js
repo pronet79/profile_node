@@ -180,6 +180,19 @@ export const settingsSchema = z.object({
     workStartHour: z.coerce.number().int().min(0).max(23).optional(),
     workEndHour: z.coerce.number().int().min(1).max(24).optional(),
   }).partial().optional(),
+  askAi: z.object({
+    enabled: z.coerce.boolean().optional(),
+    tabLabel: z.string().max(30).optional(),
+    heading: z.string().max(80).optional(),
+    intro: z.string().max(200).optional(),
+    prompt: z.string().min(20).max(1200).optional(), // keeps the AI links short enough to open
+    providers: z.object({
+      chatgpt: z.coerce.boolean().optional(),
+      claude: z.coerce.boolean().optional(),
+      gemini: z.coerce.boolean().optional(),
+      perplexity: z.coerce.boolean().optional(),
+    }).partial().optional(),
+  }).partial().optional(),
   whatsapp: z.object({
     enabled: z.coerce.boolean().optional(),
     // Store digits only (country code + number). Strip spaces, +, dashes.

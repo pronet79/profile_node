@@ -55,6 +55,22 @@ const settingsSchema = new mongoose.Schema(
       workEndHour: { type: Number, default: 19, min: 1, max: 24 },
     },
 
+    // "Ask AI about me" side tab (right edge) — opens ChatGPT / Claude / Gemini /
+    // Perplexity with this question already typed in.
+    askAi: {
+      enabled: { type: Boolean, default: true },
+      tabLabel: { type: String, default: 'Ask AI about me' },
+      heading: { type: String, default: 'Ask AI about Pradosh' },
+      intro: { type: String, default: "Don't just take my word for it. Pick your favourite AI and get an independent opinion." },
+      prompt: { type: String, default: "I'm considering hiring Pradosh Mukherjee (https://pradoshmukherjee.in), a senior full-stack developer based in Kolkata, India. Please look at his website and tell me what kinds of projects he builds, which technologies he specialises in, and whether he'd be a good fit for a business that needs a SaaS, ERP, Shopify or AI product built." },
+      providers: {
+        chatgpt: { type: Boolean, default: true },
+        claude: { type: Boolean, default: true },
+        gemini: { type: Boolean, default: true },
+        perplexity: { type: Boolean, default: true },
+      },
+    },
+
     // Floating WhatsApp button + WhatsApp option in Contact / command palette.
     whatsapp: {
       enabled: { type: Boolean, default: false },

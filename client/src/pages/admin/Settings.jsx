@@ -181,6 +181,38 @@ export default function AdminSettings() {
         </section>
 
         <section className="card p-6">
+          <h2 className="mb-1 text-sm font-semibold uppercase tracking-widest text-accent">Ask AI about me (right-side tab)</h2>
+          <p className="mb-4 text-xs text-slate-500">A tab on the right edge of every public page. It opens a panel that sends the question below to ChatGPT, Claude, Gemini or Perplexity. Clicks appear under Admin → Analytics.</p>
+          <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" className="accent-accent" checked={form.askAi?.enabled !== false} onChange={(e) => set('askAi.enabled', e.target.checked)} />
+            Show the "Ask AI" tab
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Tab text (max 30 characters)" path="askAi.tabLabel" form={form} set={set} />
+            <Field label="Panel heading" path="askAi.heading" form={form} set={set} />
+          </div>
+          <div className="mt-4"><Field label="Intro line" path="askAi.intro" form={form} set={set} /></div>
+          <div className="mt-4">
+            <label className="label">The question sent to the AI</label>
+            <textarea rows={5} className="input" value={form.askAi?.prompt || ''} onChange={(e) => set('askAi.prompt', e.target.value)} />
+            <p className="mt-1 text-xs text-slate-500">
+              Include your website address so the AI knows where to look. {String(form.askAi?.prompt || '').length} / 1200 characters.
+            </p>
+          </div>
+          <div className="mt-4">
+            <span className="label">Assistants to show</span>
+            <div className="flex flex-wrap gap-4">
+              {[['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini (Google AI Mode)'], ['perplexity', 'Perplexity']].map(([id, name]) => (
+                <label key={id} className="flex items-center gap-2 text-sm text-slate-300">
+                  <input type="checkbox" className="accent-accent" checked={form.askAi?.providers?.[id] !== false} onChange={(e) => set(`askAi.providers.${id}`, e.target.checked)} />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="card p-6">
           <h2 className="mb-1 text-sm font-semibold uppercase tracking-widest text-accent">WhatsApp</h2>
           <p className="mb-4 text-xs text-slate-500">Floating WhatsApp button (bottom-right), WhatsApp button in Contact, and the ⌘K / terminal "whatsapp" command.</p>
           <label className="mb-4 flex items-center gap-2 text-sm text-slate-300">

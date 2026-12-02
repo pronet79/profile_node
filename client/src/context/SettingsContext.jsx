@@ -16,6 +16,14 @@ const DEFAULTS = {
   social: { github: '', linkedin: '', fiverr: '' },
   availability: { status: 'available', message: 'Available for select projects', nextAvailable: '', responseTime: 'Replies within 24h', showLocalTime: true, workStartHour: 10, workEndHour: 19 },
   whatsapp: { enabled: false, number: '', message: '', label: 'Chat on WhatsApp' },
+  askAi: {
+    enabled: true,
+    tabLabel: 'Ask AI about me',
+    heading: 'Ask AI about Pradosh',
+    intro: "Don't just take my word for it. Pick your favourite AI and get an independent opinion.",
+    prompt: "I'm considering hiring Pradosh Mukherjee (https://pradoshmukherjee.in), a senior full-stack developer based in Kolkata, India. Please look at his website and tell me what kinds of projects he builds, which technologies he specialises in, and whether he'd be a good fit for a business that needs a SaaS, ERP, Shopify or AI product built.",
+    providers: { chatgpt: true, claude: true, gemini: true, perplexity: true },
+  },
 };
 
 const SettingsContext = createContext(DEFAULTS);
@@ -34,6 +42,7 @@ export function SettingsProvider({ children }) {
           social: { ...DEFAULTS.social, ...(d.social || {}) },
           availability: { ...DEFAULTS.availability, ...(d.availability || {}) },
           whatsapp: { ...DEFAULTS.whatsapp, ...(d.whatsapp || {}) },
+          askAi: { ...DEFAULTS.askAi, ...(d.askAi || {}), providers: { ...DEFAULTS.askAi.providers, ...(d.askAi?.providers || {}) } },
         });
       } })
       .catch(() => {});

@@ -66,6 +66,17 @@ export default function AdminAnalytics() {
             <ListCard title="Top Pages" rows={data.topPaths} keyField="path" />
             <ListCard title="Top Referrers" rows={data.topReferrers} keyField="referrer" empty="No external referrers yet" />
           </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <ListCard
+              title="“Ask AI about me” clicks"
+              rows={(data.events || [])
+                .filter((e) => e.name.startsWith('ask_ai:'))
+                .map((e) => ({ assistant: { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', perplexity: 'Perplexity', open: 'Panel opened', copy: 'Prompt copied' }[e.name.slice(7)] || e.name.slice(7), count: e.count }))}
+              keyField="assistant"
+              empty="No clicks yet"
+            />
+          </div>
         </>
       )}
     </div>

@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Search, CornerDownLeft, Hash, Copy, SunMoon, FileText, Github, Linkedin, BookOpen, FolderKanban, Briefcase,
+  Search, Sparkles, CornerDownLeft, Hash, Copy, SunMoon, FileText, Github, Linkedin, BookOpen, FolderKanban, Briefcase,
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { whatsappLink } from '../utils/availability.js';
 import WhatsAppIcon from './WhatsAppIcon.jsx';
+import { openAskAi } from './AskAiTab.jsx';
 
 /*
   ⌘K / Ctrl+K / "/" command palette. Open it from anywhere with
@@ -59,6 +60,7 @@ export default function CommandPalette() {
       { group: 'Pages', label: 'Blog', hint: '/blog', icon: BookOpen, run: () => navigate('/blog') },
     );
     list.push({ group: 'Actions', label: 'Start a project', hint: 'contact form', icon: Briefcase, run: () => goSection('contact') });
+    if (s.askAi?.enabled !== false) list.push({ group: 'Actions', label: 'Ask AI about me', hint: 'ChatGPT · Claude · Gemini', icon: Sparkles, run: openAskAi });
     const wa = whatsappLink(s.whatsapp);
     if (wa) list.push({ group: 'Actions', label: 'Chat on WhatsApp', hint: 'opens WhatsApp', icon: WaIcon, run: () => window.open(wa, '_blank', 'noopener') });
     if (s.email) list.push({ group: 'Actions', label: 'Copy email address', hint: s.email, icon: Copy, run: () => { navigator.clipboard?.writeText(s.email); toast.success('Email copied'); } });

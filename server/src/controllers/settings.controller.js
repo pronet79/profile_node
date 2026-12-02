@@ -10,7 +10,7 @@ export const getPublic = asyncHandler(async (_req, res) => {
 
 // Nested objects are merged (not replaced) so a partial update never wipes
 // sibling fields, e.g. saving only availability.status keeps the message.
-const NESTED = ['social', 'seo', 'availability', 'whatsapp'];
+const NESTED = ['social', 'seo', 'availability', 'whatsapp', 'askAi'];
 const plain = (v) => (v?.toObject ? v.toObject() : v || {});
 
 export const update = asyncHandler(async (req, res) => {
@@ -19,7 +19,10 @@ export const update = asyncHandler(async (req, res) => {
 
   for (const [key, value] of Object.entries(rest)) {
     if (NESTED.includes(key) && value && typeof value === 'object') {
-      s.set(key, { ...plain(s.get(key)), ...value });
+      const prev = plain(s.get(key));
+      const next = { ...prev, ...value };
+      if (key === 'askAi' && value.providers) next.providers = { ...plain(prev.providers), ...value.providers };
+      s.set(key, next);
     } else {
       s.set(key, value);
     }

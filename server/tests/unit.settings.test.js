@@ -57,3 +57,29 @@ describe('settings.controller.update merges nested objects', () => {
     expect(doc.name).toBe('P M');
   });
 });
+
+describe('Settings: Ask AI side tab', () => {
+  it('model has sensible defaults', () => {
+    const doc = new SiteSettings({});
+    expect(doc.askAi.enabled).toBe(true);
+    expect(doc.askAi.prompt).toContain('pradoshmukherjee.in');
+    expect(doc.askAi.providers.gemini).toBe(true);
+  });
+  it('rejects a too-short or too-long question', () => {
+    expect(settingsSchema.safeParse({ askAi: { prompt: 'hi' } }).success).toBe(false);
+    expect(settingsSchema.safeParse({ askAi: { prompt: 'x'.repeat(1300) } }).success).toBe(false);
+  });
+  it('turning one assistant off keeps the others', async () => {
+    const doc = new SiteSettings({});
+    doc.save = async () => doc;
+    const orig = SiteSettings.getSingleton;
+    SiteSettings.getSingleton = async () => doc;
+    const { update } = await import('../src/controllers/settings.controller.js');
+    const res = { status() { return this; }, json() { return this; } };
+    await update({ body: { askAi: { providers: { gemini: false } } } }, res, (e) => { throw e; });
+    SiteSettings.getSingleton = orig;
+    expect(doc.askAi.providers.gemini).toBe(false);
+    expect(doc.askAi.providers.chatgpt).toBe(true);
+    expect(doc.askAi.prompt).toContain('pradoshmukherjee.in');
+  });
+});

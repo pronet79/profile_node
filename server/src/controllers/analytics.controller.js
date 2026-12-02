@@ -24,7 +24,7 @@ export const summary = asyncHandler(async (req, res) => {
   const days = Math.min(parseInt(req.query.days || '30', 10), 365);
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-  const [totalViews, uniques, topPathsAgg, dailyAgg, topReferrersAgg] = await Promise.all([
+  const [totalViews, uniques, topPathsAgg, dailyAgg, topReferrersAgg, eventsAgg] = await Promise.all([
     AnalyticsEvent.countDocuments({ type: 'pageview', createdAt: { $gte: since } }),
     AnalyticsEvent.distinct('ipHash', { createdAt: { $gte: since } }),
     AnalyticsEvent.aggregate([
@@ -44,6 +44,13 @@ export const summary = asyncHandler(async (req, res) => {
       { $sort: { count: -1 } },
       { $limit: 6 },
     ]),
+    // Custom events, e.g. "ask_ai:chatgpt" from the Ask AI side tab
+    AnalyticsEvent.aggregate([
+      { $match: { type: 'event', name: { $ne: '' }, createdAt: { $gte: since } } },
+      { $group: { _id: '$name', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 12 },
+    ]),
   ]);
 
   return sendSuccess(res, {
@@ -54,6 +61,7 @@ export const summary = asyncHandler(async (req, res) => {
       topPaths: topPathsAgg.map((p) => ({ path: p._id, count: p.count })),
       daily: dailyAgg.map((d) => ({ date: d._id, count: d.count })),
       topReferrers: topReferrersAgg.map((r) => ({ referrer: r._id, count: r.count })),
+      events: eventsAgg.map((e) => ({ name: e._id, count: e.count })),
     },
   });
 });
