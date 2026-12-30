@@ -9,4 +9,4 @@ export const stagger = {
   show: { transition: { staggerChildren: 0.08 } },
 };
 
-export const viewportOnce = { once: true, amount: 0.2 };
+export const viewportOnce = { once: true, amount: 'some', margin: '0px 0px -60px 0px' };
